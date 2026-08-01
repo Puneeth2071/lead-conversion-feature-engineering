@@ -1,0 +1,83 @@
+[task]
+name = "Lead Conversion Feature Engineering Pipeline"
+version = "1.0.0"
+description = "Feature engineering pipeline for CRM lead conversion prediction"
+
+[input_files]
+leads = "data/leads.csv"
+activities = "data/activities.csv"
+pipeline_stages = "data/pipeline_stages.csv"
+targets = "data/targets.csv"
+
+[input_schema.leads]
+lead_id = "int"
+age = "int"
+job_title = "string"
+industry = "string"
+company_revenue_bracket = "string"
+lead_source = "string"
+created_at = "datetime"
+
+[input_schema.activities]
+lead_id = "int"
+activity_type = "string"
+activity_timestamp = "datetime"
+duration_minutes = "int"
+
+[input_schema.pipeline_stages]
+lead_id = "int"
+stage = "string"
+stage_enter_timestamp = "datetime"
+stage_exit_timestamp = "datetime"
+
+[input_schema.targets]
+lead_id = "int"
+converted_30d = "int"
+
+[config]
+random_seed = 42
+cutoff_days = 30
+train_split_ratio = 0.8
+pipeline_version = "1.0.0"
+
+[activity_types]
+values = ["email_sent", "email_opened", "call_made", "demo_scheduled", "proposal_sent", "meeting_held"]
+
+[stage_names]
+values = ["prospecting", "qualification", "demo", "proposal", "closed_won", "closed_lost"]
+
+[revenue_brackets]
+values = ["<1M", "1M-10M", "10M-50M", ">50M"]
+mapping = { "<1M" = 1, "1M-10M" = 2, "10M-50M" = 3, ">50M" = 4 }
+
+[rolling_windows]
+7d = 7
+14d = 14
+30d = 30
+
+[output_files]
+train_features = "output/X_train_features.csv"
+test_features = "output/X_test_features.csv"
+metadata = "output/feature_metadata.json"
+
+[output_requirements]
+- "Rolling window features (7d, 14d, 30d) for all activity types"
+- "Stage duration features (qualification, demo, proposal)"
+- "Engagement scores and ratios"
+- "Company revenue scores"
+- "Demographic encodings"
+- "No target leakage"
+- "Temporal split validation"
+- "Complete metadata"
+
+[feature_categories]
+rolling_windows = ["email_sent", "email_opened", "call_made", "demo_scheduled", "proposal_sent", "meeting_held"]
+stage_durations = ["qualification_duration", "demo_duration", "proposal_duration"]
+engagement = ["engagement_score_7d", "engagement_score_14d", "engagement_score_30d"]
+ratios = ["meeting_to_email_ratio_7d", "meeting_to_email_ratio_14d", "meeting_to_email_ratio_30d"]
+company = ["company_revenue_score"]
+demographic = ["age_group", "seniority_score"]
+
+[test_config]
+test_data_size = 1000
+random_seed = 42
